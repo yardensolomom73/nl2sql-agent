@@ -4,7 +4,7 @@
 """
 import pandas as pd
 import streamlit as st
-from openai import RateLimitError
+from openai import APIConnectionError, APITimeoutError, InternalServerError, RateLimitError
 
 from agent import run_agent
 from config import MODELS
@@ -179,6 +179,8 @@ if question:
             st.session_state.chat.append({"role": "assistant", "content": res.answer, "result": res})
         except RateLimitError:                                         # [7] שגיאה 429
             st.warning("⏳ הגענו למגבלת הקצב של הספק. חכו דקה ונסו שוב, או בחרו מודל אחר בסרגל הצד.")
+        except (APITimeoutError, InternalServerError, APIConnectionError):   # 503 / timeout
+            st.warning("🔌 המודל לא הגיב או שהשרת שלו עמוס כרגע. נסו שוב בעוד רגע, או בחרו מודל אחר בסרגל הצד.")
         except RuntimeError as e:                                      # הגדרה חסרה, למשל מפתח
             st.error(f"⚙️ {e}")
         except Exception as e:                                         # [7] בלי traceback
