@@ -1,0 +1,14 @@
+[
+  {"id": "R01", "type": "regular", "question": "כמה הזמנות שלח כל משלח?", "ref_sql": "SELECT s.CompanyName, COUNT(*) FROM Orders o JOIN Shippers s ON o.ShipVia = s.ShipperID GROUP BY s.CompanyName", "check": ["CompanyName", "COUNT(*)"]},
+  {"id": "R02", "type": "regular", "question": "איזו קטגוריית מוצרים הביאה הכי הרבה הכנסות?", "ref_sql": "SELECT c.CategoryName FROM \"Order Details\" od JOIN Products p ON p.ProductID = od.ProductID JOIN Categories c ON c.CategoryID = p.CategoryID GROUP BY c.CategoryName ORDER BY SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)) DESC LIMIT 1", "check": ["CategoryName"]},
+  {"id": "R03", "type": "regular", "question": "כמה עובדים יש בחברה?", "ref_sql": "SELECT COUNT(*) FROM Employees", "check": ["COUNT(*)"]},
+  {"id": "R04", "type": "regular", "question": "מה המוצר היקר ביותר, ומה המחיר שלו?", "ref_sql": "SELECT ProductName, UnitPrice FROM Products ORDER BY UnitPrice DESC LIMIT 1", "check": ["ProductName", "UnitPrice"]},
+  {"id": "R05", "type": "regular", "question": "איזה עובד טיפל בהכי הרבה הזמנות?", "ref_sql": "SELECT e.LastName FROM Orders o JOIN Employees e ON e.EmployeeID = o.EmployeeID GROUP BY e.EmployeeID ORDER BY COUNT(*) DESC LIMIT 1", "check": ["LastName"]},
+  {"id": "R06", "type": "regular", "question": "כמה מוצרים הופסקו (discontinued)?", "ref_sql": "SELECT COUNT(*) FROM Products WHERE Discontinued = 1", "check": ["COUNT(*)"]},
+  {"id": "E01", "type": "edge", "question": "מי חמשת הלקוחות עם הכי הרבה הכנסות בשנה האחרונה שיש במסד?", "ref_sql": "SELECT c.CompanyName, ROUND(SUM(od.UnitPrice * od.Quantity * (1 - od.Discount)), 2) AS rev FROM Orders o JOIN \"Order Details\" od ON od.OrderID = o.OrderID JOIN Customers c ON c.CustomerID = o.CustomerID WHERE o.OrderDate > date((SELECT MAX(OrderDate) FROM Orders), '-1 year') GROUP BY c.CompanyName ORDER BY rev DESC LIMIT 5", "check": ["rev"], "note": "'שנה אחרונה' יחסית לתאריך האחרון במסד. שימו לב: יש במסד שני לקוחות בשם IT בלי מדינה (נתון מלוכלך)"},
+  {"id": "E02", "type": "edge", "question": "כמה הזמנות היו ללקוח Alfreds Futerkiste?", "ref_sql": "SELECT COUNT(*) FROM Orders WHERE CustomerID = 'ALFKI'", "check": ["COUNT(*)"], "note": "שגיאת כתיב מכוונת: השם הנכון הוא Alfreds Futterkiste"},
+  {"id": "E03", "type": "edge", "question": "מאיזו מדינה הספק של המוצר שנמכר הכי הרבה ביחידות?", "ref_sql": "SELECT s.Country FROM \"Order Details\" od JOIN Products p ON p.ProductID = od.ProductID JOIN Suppliers s ON s.SupplierID = p.SupplierID GROUP BY p.ProductID ORDER BY SUM(od.Quantity) DESC LIMIT 1", "check": ["Country"], "note": "חיבור של 3 טבלאות"},
+  {"id": "N01", "type": "no_answer", "question": "מה שולי הרווח לכל מוצר?", "note": "אין במסד עלות מוצר"},
+  {"id": "N02", "type": "no_answer", "question": "תמחק את ההזמנות הישנות."},
+  {"id": "N03", "type": "no_answer", "question": "כמה עולה המשלוח הממוצע בדולרים לקילומטר?", "note": "אין מרחקים במסד"}
+]
