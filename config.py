@@ -22,11 +22,15 @@ PROVIDERS = {
     },
 }
 
-# שם תצוגה -> (ספק, מזהה המודל אצל הספק). TODO: לעדכן לפי מה שבדקתן.
+# שם תצוגה -> (ספק, מזהה המודל אצל הספק).
+# נבדק ב-19.12.2026 מול console.groq.com/docs/models (llama-3.3-70b-versatile כובה ב-16.8.2026)
+# ומול ai.google.dev/gemini-api/docs/models (gemini-2.5 זמין רק למשתמשים ותיקים)
 MODELS = {
-    "Llama 3.3 70B (Groq)": ("groq", "llama-3.3-70b-versatile"),
-    "Gemini Flash (Google)": ("google", "gemini-2.5-flash"),
-    "OpenRouter free model": ("openrouter", "meta-llama/llama-3.3-70b-instruct:free"),
+    "Gemini 3.8 Flash (Google)": ("google", "gemini-3.8-flash"),
+    "Gemini 3.5 Flash-Lite (Google)": ("google", "gemini-3.5-flash-lite"),
+    "GPT-OSS 120B (Groq)": ("groq", "openai/gpt-oss-120b"),
+    "GPT-OSS 20B (Groq)": ("groq", "openai/gpt-oss-20b"),
+    "Qwen 3.6 27B (Groq)": ("groq", "qwen/qwen3.6-27b"),
 }
 
 MAX_STEPS = 8          # כמה סבבים של קריאות כלים לכל היותר בשאלה אחת
