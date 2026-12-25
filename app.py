@@ -173,8 +173,10 @@ if question:
     with st.chat_message("assistant", avatar=AVATARS["assistant"]):
         try:
             with st.spinner("הסוכן עובד על זה..."):                    # [7] מחוון טעינה
-                res = run_agent(question, model_name, history)
+                res = run_agent(question, model_name, history, fallback=True, max_wait=20)
             st.markdown(res.answer)
+            if res.model_used != model_name:
+                st.caption(f"↪️ {model_name} הגיע למגבלת הבקשות לדקה, ולכן ענה {res.model_used}.")
             render_result(res, len(st.session_state.chat))
             st.session_state.chat.append({"role": "assistant", "content": res.answer, "result": res})
         except RateLimitError:                                         # [7] שגיאה 429
