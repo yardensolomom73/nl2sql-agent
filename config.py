@@ -27,17 +27,26 @@ PROVIDERS = {
 #   עובדים וקוראים לכלים: gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3-flash-preview
 #   לא זמינים (503 / timeout): gemini-3.5-flash, 3.6-flash, 3.7-flash, 3.8-flash
 # Groq: llama-3.3-70b-versatile כובה ב-16.8.2026; ההרשמה ל-Groq נכשלה אצלנו, המודלים נשארים כגיבוי.
+# מגבלת בקשות לדקה (RPM) בשכבה החינמית, נבדק ב-25.12.2026 ב-aistudio.google.com/rate-limit:
+#   gemini-3.1-flash-lite: 15 · gemini-3.5-flash-lite: 5 · gemini-3-flash-preview: 5
+# לכן 3.1 Flash-Lite ראשון (ברירת המחדל בממשק). המגבלה היא לכל מודל בנפרד, ולכן הממשק
+# יכול לעבור למודל הבא ברשימה כשמודל אחד הגיע למגבלה.
 MODELS = {
-    "Gemini 3.5 Flash-Lite (Google)": ("google", "gemini-3.5-flash-lite"),
     "Gemini 3.1 Flash-Lite (Google)": ("google", "gemini-3.1-flash-lite"),
+    "Gemini 3.5 Flash-Lite (Google)": ("google", "gemini-3.5-flash-lite"),
     "Gemini 3 Flash Preview (Google)": ("google", "gemini-3-flash-preview"),
     "GPT-OSS 120B (Groq)": ("groq", "openai/gpt-oss-120b"),
     "GPT-OSS 20B (Groq)": ("groq", "openai/gpt-oss-20b"),
 }
 
 MAX_STEPS = 8          # כמה סבבים של קריאות כלים לכל היותר בשאלה אחת
-REQUEST_TIMEOUT = 60   # שניות לכל בקשה למודל, כדי שהאפליקציה לא תיתקע
+REQUEST_TIMEOUT = 30   # שניות לכל בקשה למודל, כדי שהאפליקציה לא תיתקע
 TEMPERATURE = 0.0      # דטרמיניסטי ככל האפשר, חשוב להערכה
+
+
+def has_key(display_name: str) -> bool:
+    """האם יש מפתח לספק של המודל (כדי לא לעבור למודל שאין לנו גישה אליו)."""
+    return bool(os.getenv(PROVIDERS[MODELS[display_name][0]]["key_env"]))
 
 
 def get_client_and_model(display_name: str):
@@ -48,4 +57,6 @@ def get_client_and_model(display_name: str):
     key = os.getenv(p["key_env"])
     if not key:
         raise RuntimeError(f"חסר משתנה הסביבה {p['key_env']} (בקובץ .env או ב-Secrets).")
-    return OpenAI(base_url=p["base_url"], api_key=key, timeout=REQUEST_TIMEOUT, max_retries=1), model_id
+    return OpenAI(base_url=p["base_url"], api_key=key, timeout=REQUEST_TIMEOUT,
+                  # max_retries=0: הספרייה לא תחכה בשקט על 429. agent.py מחליט אם לעבור מודל או לחכות
+                  max_retries=0), model_id

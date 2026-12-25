@@ -49,6 +49,16 @@ def describe_table(table: str) -> dict:
     }
 
 
+def schema_summary() -> str:
+    """מבנה המסד בשורה לכל טבלה: Table(col1, col2, ...). נכנס ל-system prompt כדי לחסוך בקשות."""
+    lines = []
+    with _connect() as con:
+        for t in list_tables()["tables"]:
+            cols = ", ".join(c[1] for c in con.execute(f'PRAGMA table_info("{t}")'))
+            lines.append(f'"{t}"({cols})' if " " in t else f"{t}({cols})")
+    return "\n".join(lines)
+
+
 def run_select_query(sql: str) -> dict:
     sql = sql.strip().rstrip(";")
     if ";" in sql:
