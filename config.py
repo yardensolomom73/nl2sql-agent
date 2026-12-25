@@ -23,17 +23,20 @@ PROVIDERS = {
 }
 
 # שם תצוגה -> (ספק, מזהה המודל אצל הספק).
-# נבדק ב-19.12.2026 מול console.groq.com/docs/models (llama-3.3-70b-versatile כובה ב-16.8.2026)
-# ומול ai.google.dev/gemini-api/docs/models (gemini-2.5 זמין רק למשתמשים ותיקים)
+# נבדק ב-19.12.2026 עם check_api.py מול Google AI Studio (שכבה חינמית):
+#   עובדים וקוראים לכלים: gemini-3.5-flash-lite, gemini-3.1-flash-lite, gemini-3-flash-preview
+#   לא זמינים (503 / timeout): gemini-3.5-flash, 3.6-flash, 3.7-flash, 3.8-flash
+# Groq: llama-3.3-70b-versatile כובה ב-16.8.2026; ההרשמה ל-Groq נכשלה אצלנו, המודלים נשארים כגיבוי.
 MODELS = {
-    "Gemini 3.8 Flash (Google)": ("google", "gemini-3.8-flash"),
     "Gemini 3.5 Flash-Lite (Google)": ("google", "gemini-3.5-flash-lite"),
+    "Gemini 3.1 Flash-Lite (Google)": ("google", "gemini-3.1-flash-lite"),
+    "Gemini 3 Flash Preview (Google)": ("google", "gemini-3-flash-preview"),
     "GPT-OSS 120B (Groq)": ("groq", "openai/gpt-oss-120b"),
     "GPT-OSS 20B (Groq)": ("groq", "openai/gpt-oss-20b"),
-    "Qwen 3.6 27B (Groq)": ("groq", "qwen/qwen3.6-27b"),
 }
 
 MAX_STEPS = 8          # כמה סבבים של קריאות כלים לכל היותר בשאלה אחת
+REQUEST_TIMEOUT = 60   # שניות לכל בקשה למודל, כדי שהאפליקציה לא תיתקע
 TEMPERATURE = 0.0      # דטרמיניסטי ככל האפשר, חשוב להערכה
 
 
@@ -45,4 +48,4 @@ def get_client_and_model(display_name: str):
     key = os.getenv(p["key_env"])
     if not key:
         raise RuntimeError(f"חסר משתנה הסביבה {p['key_env']} (בקובץ .env או ב-Secrets).")
-    return OpenAI(base_url=p["base_url"], api_key=key), model_id
+    return OpenAI(base_url=p["base_url"], api_key=key, timeout=REQUEST_TIMEOUT, max_retries=1), model_id
