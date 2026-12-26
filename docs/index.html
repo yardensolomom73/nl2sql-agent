@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="שאל את המסד — סוכן AI המתרגם שאלות עסקיות בעברית לשאילתות SQL ומציג תוצאות ממסד הנתונים Northwind.">
+  <meta name="author" content="מרלין שקור, ירדן סולומון, שחף אדלר">
+  <meta name="theme-color" content="#0b1c35">
+  <title>שאל את המסד | NL2SQL Agent</title>
+  <!-- Adapted from the supplied Academic Project Page Template.
+       The original hero, abstract, publication-video and footer structure is
+       customized below; the original template attribution appears in the footer.
+       CC BY-SA 4.0. -->
+  <style>
+    @font-face{
+      font-family:"Noto Hebrew Local";
+      src:url("fonts/NotoSansHebrew-Regular.ttf") format("truetype");
+      font-weight:400;
+      font-style:normal;
+      font-display:swap;
+      unicode-range:U+0590-05FF,U+FB1D-FB4F;
+    }
+    @font-face{
+      font-family:"Noto Hebrew Local";
+      src:url("fonts/NotoSansHebrew-Bold.ttf") format("truetype");
+      font-weight:600 900;
+      font-style:normal;
+      font-display:swap;
+      unicode-range:U+0590-05FF,U+FB1D-FB4F;
+    }
+    :root{--navy:#0b1c35;--navy2:#132d50;--ink:#162940;--muted:#52667e;--blue:#2463dc;--sky:#83c6ff;--line:#dce4ed;--paper:#fff;--wash:#f3f7fb;--teal:#047c71}
+    *,*::before,*::after{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:85px}
+    body{margin:0;background:var(--paper);font:16px/1.72 "Noto Hebrew Local","Segoe UI",Arial,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    a:focus-visible,button:focus-visible{outline:3px solid #1b8fe5;outline-offset:5px}
+    img{display:block;width:100%;height:auto}
+    .container{width:min(1170px,calc(100% - 64px));margin-inline:auto}
+    .topbar{background:var(--navy);border-bottom:1px solid #ffffff1e;color:white}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:74px}
+    .brand{display:flex;gap:13px;align-items:center;font-size:17px;font-weight:800;white-space:nowrap}
+    .brandmark{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#2276e3;color:white;font-size:18px;font-weight:900;letter-spacing:-1px;direction:ltr}
+    .brand-sub{font-weight:400;font-size:12px;color:#aebed3;direction:ltr;display:block;line-height:1.4}
+    .nav-links{display:flex;gap:25px;align-items:center;color:#dce8f5;font-size:14px}
+    .nav-links a:hover{color:#83c6ff}
+    .nav-demo{background:#fff;color:var(--navy);font-weight:700;padding:9px 18px;border-radius:8px;white-space:nowrap;font-size:14px}
+    .nav-demo:hover{background:#dceeff}
+    .hero{isolation:isolate;position:relative;background:var(--navy);color:white;overflow:hidden}
+    .hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 12% 40%,#204c84 0,transparent 53%),linear-gradient(148deg,#0b1c35,#0f2541)}
+    .hero-body{padding:76px 0 84px}
+    .hero-grid{display:grid;grid-template-columns:1fr .94fr;gap:64px;align-items:center}
+    .eyebrow{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:700;color:#9bd0ff;letter-spacing:.015em;margin:0 0 19px}
+    .eyebrow::before{content:"";width:8px;height:8px;background:#75c5ff;border-radius:50%}
+    .publication-title{font-size:clamp(46px,5.5vw,78px);line-height:1.08;margin:0 0 8px;letter-spacing:-.025em;font-weight:700}
+    .name-en{display:block;color:#93caff;font:600 clamp(19px,2.4vw,31px)/1.3 Arial,sans-serif;margin-bottom:20px;direction:ltr;text-align:right}
+    .hero-desc{font-size:clamp(17px,1.75vw,21px);line-height:1.65;color:#edf4fd;max-width:570px;margin:0 0 25px}
+    .publication-authors{font-size:14px;color:#c6d6e9;margin-top:22px}
+    .publication-authors strong{color:white}
+    .publication-links{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+    .button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:49px;border-radius:9px;padding:11px 20px;font-weight:700;font-size:15px;line-height:1.2;transition:background .2s,transform .2s}
+    .button:hover{transform:translateY(-2px)}
+    .button.primary{background:#3377e8;color:white;box-shadow:0 8px 25px #06214450}
+    .button.primary:hover{background:#4c8bf1}
+    .button.secondary{border:1px solid #819ab5;color:white;background:#ffffff08}
+    .button.secondary:hover{background:#ffffff20}
+    .button.pending{background:#ffffff09;color:#b6c7d9;border:1px dashed #7f92a7;transform:none}
+    .sleep-note{color:#b5c7db;font-size:13px;margin:15px 0 0}
+    .example{background:#101f33;border:1px solid #ffffff32;border-radius:20px;box-shadow:0 24px 60px #0005;overflow:hidden;max-width:100%}
+    .example-bar{background:#1b3553;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;color:#e0ecfa;font-size:13px;font-weight:700;border-bottom:1px solid #ffffff15}
+    .dotset{display:flex;gap:6px;direction:ltr}
+    .dotset i{width:8px;height:8px;background:#67809d;border-radius:50%;display:block}
+    .example-inner{padding:24px}
+    .example-label{color:#9db2ca;font-size:12px;font-weight:700;margin-bottom:8px}
+    .question{border:1px solid #538aca85;background:#dceeff0a;border-radius:11px;padding:15px;color:white;font-size:17px;font-weight:700}
+    .example-step{display:flex;align-items:center;gap:9px;margin:17px 0;color:#88caff;font-size:13px}
+    .step-symbol{width:26px;height:26px;border-radius:8px;background:#2361a84a;display:grid;place-items:center;line-height:1;color:#9fd6ff}
+    .sql{background:#081525;border:1px solid #263b54;padding:17px 18px;border-radius:10px;text-align:left;direction:ltr;overflow:auto;margin:0;font:14px/1.85 Consolas,"Courier New",monospace;color:#e1eefc}
+    .sql b{color:#82b9ff;font-weight:normal}.sql em{color:#9fe1bf;font-style:normal}
+    .example-output{margin-top:17px;color:#e0edf9;font-size:13px;display:flex;gap:9px;align-items:center}
+    .example-output strong{color:#9fe1bf}
+    .metrics{border-bottom:1px solid var(--line);background:white}
+    .metrics-grid{display:grid;grid-template-columns:repeat(3,1fr);padding:24px 0}
+    .metric{padding:10px 22px;text-align:center}
+    .metric+.metric{border-inline-start:1px solid var(--line)}
+    .metric strong{display:block;font-size:clamp(31px,4vw,45px);letter-spacing:-.045em;line-height:1.15;color:var(--blue);direction:ltr}
+    .metric span{font-size:14px;color:var(--muted);font-weight:600}
+    .section{padding:72px 0}
+    .section.tinted{background:var(--wash)}
+    .section-heading{margin:0 0 28px}
+    h2.title{font-size:clamp(27px,3.3vw,39px);line-height:1.2;letter-spacing:normal;margin:0 0 10px;font-weight:700}
+    .section-heading p{color:var(--muted);margin:0;max-width:760px}
+    .intro-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+    .prose{font-size:17px;color:#394c62;margin:0}
+    .prose h3,.panel h3,.tool h3{font-size:18px;color:var(--ink);margin:0 0 8px;font-weight:800}
+    .prose p{margin:0 0 18px}
+    .panel{border:1px solid var(--line);border-radius:16px;padding:25px;background:white}
+    .panel p{margin:0;color:var(--muted)}
+    .source{display:block;margin-top:13px;color:var(--blue);font-size:14px;text-decoration:underline;text-underline-offset:3px}
+    .architecture{background:white;border:1px solid var(--line);border-radius:16px;padding:22px;margin:0;box-shadow:0 8px 26px #18344e07}
+    .diagram-scroll{overflow-x:auto}
+    .diagram-scroll img{min-width:700px}
+    figcaption{color:var(--muted);font-size:13px;margin-top:12px}
+    .tool-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+    .tool{padding:22px;background:white;border:1px solid var(--line);border-radius:13px}
+    .tool code{display:block;direction:ltr;text-align:right;font:700 14px/1.4 Consolas,"Courier New",monospace;color:#1859c1;margin:0 0 10px;overflow-wrap:anywhere}
+    .tool p{margin:0;color:var(--muted);font-size:14px}
+    .security{display:flex;align-items:flex-start;gap:12px;margin:20px 0 0;color:#155d56;background:#e8f5f3;border-radius:11px;border:1px solid #c4e6e1;padding:15px 17px;font-size:14px}
+    .security strong{display:block}
+    .security-mark{display:grid;place-items:center;background:#ccebe5;border-radius:9px;width:30px;height:30px;flex:0 0 30px;font-size:21px;font-weight:800}
+    .publication-video{position:relative;border-radius:19px;overflow:hidden;background:#102847;min-height:280px;aspect-ratio:16/7;display:grid;place-items:center;color:white;text-align:center;padding:22px;background:radial-gradient(ellipse at 50% 10%,#254f80,#0b1c35)}
+    .publication-video iframe{display:block;width:100%;height:100%;border:0;position:absolute;inset:0}
+    .video-placeholder{max-width:410px}
+    .video-icon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 17px;border:1px solid #a6c9ef87;background:#ffffff13;font-size:25px;color:#bde0ff}
+    .video-placeholder h3{margin:0 0 5px;font-size:22px}
+    .video-placeholder p{margin:0;color:#bed2e8;font-size:15px}
+    .results-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:24px;align-items:start}
+    .chart-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:16px;box-shadow:0 9px 28px #172f4908;margin:0}
+    .chart-card img{border-radius:8px}
+    .result-summary{display:grid;gap:12px}
+    .score-card{background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
+    .score-card.selected{border:1.5px solid #2d7cdb;background:#fff;box-shadow:0 5px 20px #164b9d0e}
+    .score-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    .model-name{font-size:14px;font-weight:800;direction:ltr}
+    .score{font-size:33px;color:var(--blue);font-weight:800;line-height:1;direction:ltr;letter-spacing:-.045em}
+    .selected .score{color:#1557c0}
+    .score-card p{font-size:13px;color:var(--muted);margin:10px 0 0}
+    .chosen{display:inline-block;color:#165aba;font-weight:700;font-size:12px;margin-bottom:5px}
+    .interpretation{background:#e8f0fd;border-radius:13px;padding:19px;border-inline-start:4px solid #3476d8;color:#243c59}
+    .interpretation h3{margin:0 0 7px;font-size:16px}
+    .interpretation p{margin:0;font-size:14px}
+    .fine{font-size:12px;color:var(--muted);margin-top:18px}
+    .team-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .member{border:1px solid var(--line);border-radius:13px;padding:23px;display:flex;align-items:center;gap:15px}
+    .initial{display:grid;place-items:center;flex:0 0 45px;width:45px;height:45px;border-radius:50%;background:#e7f0fc;color:#195fc6;font-size:20px;font-weight:800}
+    .member strong{display:block;font-size:18px;line-height:1.4}
+    .member span:not(.initial){display:block;color:var(--muted);font-size:13px}
+    .footer{background:#0b1c35;color:#d4e1ef;padding:32px 0}
+    .footer strong{color:white}
+    .footer p{margin:8px 0 0;max-width:900px;font-size:12px;color:#b3c3d7;line-height:1.8}
+    .footer a{text-decoration:underline;text-underline-offset:3px;color:#dbeaff}
+    .footer-meta{display:flex;align-items:center;justify-content:space-between;gap:15px;border-bottom:1px solid #ffffff24;padding-bottom:18px;margin-bottom:14px}
+    .footer-meta a{font-size:13px;text-decoration:none}
+    .footer-meta a:hover{text-decoration:underline}
+    @media (max-width:900px){
+      .nav-links{display:none}.hero-grid{grid-template-columns:1fr;gap:32px}.hero-body{padding:54px 0 48px}.hero-desc{max-width:660px}.example{max-width:650px}.intro-grid{gap:24px}.results-grid{grid-template-columns:1fr}.result-summary{grid-template-columns:1fr 1fr}.interpretation{grid-column:1/-1}.team-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:600px){
+      .container{width:calc(100% - 36px)}.nav-inner{min-height:66px;gap:12px}.brand{font-size:14px;gap:8px}.brandmark{width:35px;height:35px}.nav-demo{padding:8px 11px;font-size:12px}.hero-body{padding:40px 0}.publication-title{font-size:49px}.hero-desc{font-size:17px}.example-inner{padding:15px}.sql{font-size:12px;padding:12px}.button{padding:11px 14px;font-size:14px}.metrics-grid{padding:17px 0}.metric{padding:8px 4px}.metric strong{font-size:27px}.metric span{font-size:12px}.section{padding:47px 0}.intro-grid,.tool-grid,.result-summary{grid-template-columns:1fr}.architecture{padding:12px}.diagram-scroll img{min-width:650px}.publication-video{min-height:240px;aspect-ratio:auto}.footer-meta{align-items:flex-start;flex-direction:column}.chart-card{padding:6px}.member{padding:17px}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+    /* Visual refinement: clearer Hebrew, tighter composition and consistent components */
+    :root{--navy:#0a192e;--ink:#172c46;--muted:#53667d;--blue:#215bc5;--line:#dbe5ef;--wash:#f4f7fb}
+    body, h1, h2, h3, .brand, .publication-title, .button, .member strong{
+      font-family:"Noto Hebrew Local","Segoe UI",Arial,sans-serif;
+    }
+    .publication-title, h2.title, .prose h3, .panel h3, .tool h3, .video-placeholder h3,
+    .interpretation h3,.brand,.member strong{font-weight:700;letter-spacing:normal}
+    .topbar{position:sticky;top:0;z-index:10;background:#0a192ef7;backdrop-filter:blur(12px)}
+    .nav-inner{min-height:70px}
+    .brandmark{border-radius:11px;background:linear-gradient(145deg,#4e9df4,#2254c5);box-shadow:0 5px 16px #0003;font-size:15px}
+    .nav-links{gap:22px}
+    .nav-links a{padding:10px 0;position:relative}
+    .nav-links a::after{content:"";position:absolute;inset-inline:0;bottom:3px;height:2px;border-radius:3px;background:#8bc7ff;transform:scaleX(0);transition:transform .18s}
+    .nav-links a:hover::after,.nav-links a:focus-visible::after{transform:scaleX(1)}
+    .hero::before{background:radial-gradient(ellipse at 13% 43%,#1f4c83 0,transparent 51%),radial-gradient(ellipse at 80% 105%,#263f6b55,transparent 50%),linear-gradient(148deg,#0a192e,#10233f)}
+    .hero-body{padding:64px 0 68px}
+    .hero-grid{gap:54px;grid-template-columns:1fr .94fr}
+    .publication-title{font-size:clamp(45px,5.1vw,64px);line-height:1.28;margin:0 0 3px}
+    .name-en{font-family:"Segoe UI",Arial,sans-serif;font-weight:650;font-size:clamp(20px,2.5vw,29px);letter-spacing:.015em;color:#92c9ff;margin-bottom:20px}
+    .hero-desc{font-size:19px;line-height:1.8;color:#e2edf9}
+    .eyebrow{font-weight:700;font-size:13px;color:#a1d3ff;line-height:1.55;margin-bottom:21px}
+    .button{border-radius:10px;min-height:48px;font-weight:700;box-shadow:none}
+    .button.primary{background:linear-gradient(135deg,#397fed,#245ed2)}
+    .button.primary:hover{background:#3e84ec}
+    .button.secondary{border-color:#718aa8}
+    .publication-authors{font-size:13px;line-height:1.75;margin-top:17px}
+    .example{border-radius:18px;box-shadow:0 24px 65px #0006,0 0 0 6px #ffffff06}
+    .example-bar{background:#18314c;padding:12px 18px}
+    .example-inner{padding:21px}
+    .question{background:#243b584d;font-weight:700;border-color:#426b99;padding:14px}
+    .example-output{font-size:13px}
+    .metrics-grid{padding:21px 0}
+    .metric{padding:9px 20px}
+    .metric strong{font-family:"Segoe UI",Arial,sans-serif;font-weight:700}
+    .metric span{font-weight:400}
+    .section{padding:60px 0}
+    .section-heading{margin-bottom:24px}
+    h2.title{color:var(--ink);font-size:clamp(26px,3vw,36px);line-height:1.35;margin-bottom:9px}
+    .section-heading p{font-size:16px;line-height:1.8}
+    .intro-grid{gap:23px;align-items:stretch}
+    .intro-grid .prose{padding:25px;border:1px solid var(--line);border-radius:15px;background:#fff;box-shadow:0 6px 24px #17365308}
+    .intro-grid .prose p:last-child{margin-bottom:0}
+    .prose h3,.panel h3,.tool h3{font-size:18px}
+    .panel{padding:25px;background:linear-gradient(150deg,#f8fbff,#eef4fb);border-color:#d8e4f1}
+    .panel .source{font-weight:700}
+    .architecture{border-radius:17px;box-shadow:0 8px 30px #203b5d0b}
+    .tool-grid{gap:17px}
+    .tool{box-shadow:0 5px 20px #203b5d06;padding:21px}
+    .tool code{display:inline-block;background:#edf4ff;border:1px solid #dce9fc;border-radius:7px;padding:5px 9px;margin-bottom:13px;text-align:left;font-size:13.5px}
+    .tool p{line-height:1.75}
+    .security{padding:15px 17px}
+    .publication-video{aspect-ratio:16/7;max-height:480px;background:radial-gradient(ellipse at 50% 0%,#2b5281,#0a192e 76%);box-shadow:0 8px 25px #152b4e13}
+    .video-icon{box-shadow:0 0 0 9px #78b7fd0e}
+    .score-card{padding:19px 20px}
+    .score-card.selected{box-shadow:0 7px 24px #164b9d11;border-color:#528bdf}
+    .score{font-family:"Segoe UI",Arial,sans-serif;font-weight:700}
+    .interpretation{padding:17px 18px;background:#e6effd;border-inline-start-color:#3676dc}
+    .member{box-shadow:0 4px 18px #18334f08}
+    .initial{background:#e8f0fc;color:#1c5fc4;font-weight:700}
+    .footer{padding-top:29px}
+    @media(max-width:900px){
+      .nav-inner{flex-wrap:wrap;gap:10px;min-height:0;padding:11px 0 0}
+      .nav-links{display:flex;order:3;flex:0 0 100%;overflow-x:auto;white-space:nowrap;gap:20px;padding-bottom:4px;font-size:13px;scrollbar-width:thin}
+      .nav-links a{padding:6px 0}
+      html{scroll-padding-top:126px}
+      .hero-grid{grid-template-columns:1fr;gap:29px}
+      .hero-body{padding:44px 0 48px}
+      .hero-desc{font-size:17px}
+      .section{padding:50px 0}
+    }
+    @media(max-width:600px){
+      .hero-body{padding:34px 0 38px}
+      .publication-title{font-size:clamp(36px,10vw,49px)}
+      .name-en{font-size:22px}
+      .section{padding:42px 0}
+      .example-inner{padding:15px}
+      .intro-grid .prose,.panel{padding:19px}
+      .metric{padding:8px 4px}
+      .button{min-height:44px}
+      .publication-video{aspect-ratio:auto;min-height:240px}
+      .nav-links{gap:16px}
+    }
+    @media(prefers-reduced-motion:reduce){.nav-links a::after{transition:none}}
+
+
+    /* Premium technology design and responsive technical evidence */
+    :root{--navy:#0a182a;--ink:#122b44;--muted:#50667b;--blue:#2365c9;--line:#dce6ef;--wash:#f4f8fb;--cyan:#79d8ef}
+    .topbar{background:#091819f9;background:#0a182af8}
+    .nav-demo{background:#e8f6ff;color:#102943}
+    .hero::before{
+      background:
+        radial-gradient(ellipse at 22% 38%,#1d456f 0,transparent 51%),
+        radial-gradient(ellipse at 85% 0%,#24799736,transparent 43%),
+        linear-gradient(118deg,#081827,#0c1d32 55%,#142b42);
+    }
+    .hero-body{padding:74px 0 82px}
+    .hero-highlight{color:#92d9fa}
+    .publication-title{font-size:clamp(47px,5.5vw,69px)}
+    .name-en{font-size:clamp(21px,2.3vw,30px);color:#c6e4f6;letter-spacing:.015em;font-weight:600}
+    .eyebrow{color:#9ed8ef}
+    .hero-desc{color:#edf5fb;font-weight:400}
+    .button.primary{background:#9bdef8;color:#102943;font-weight:700;box-shadow:0 7px 24px #0003}
+    .button.primary:hover{background:#c4eeff;color:#102943}
+    .example{border-color:#6699c55c;border-radius:20px;background:#0a1d30;box-shadow:0 30px 80px #0005,0 0 0 8px #78d9ec06}
+    .example-bar{background:#17324a;color:#b7e1f6;font-weight:700}
+    .question{border-color:#6bb4d46b;background:#24435b55}
+    .example-step{color:#9edbf6}
+    .example-output{border-top:1px solid #28445d;padding-top:15px;line-height:1.65}
+    .example-output strong{color:#a7e6dd}
+    .metric strong{color:#215c9e}
+    .metrics{border-bottom-color:#e1e9f0;box-shadow:0 7px 22px #18354e05}
+    .section-heading{margin-bottom:27px}
+    h2.title{font-size:clamp(28px,3.2vw,38px);color:#132d47}
+    .intro-grid .prose{border-radius:18px;box-shadow:0 12px 35px #20354f07}
+    .panel{background:linear-gradient(145deg,#f1f8ff,#e8f3fa);border-radius:18px}
+    .architecture-section{background:#f0f5fa}
+    .architecture-board{
+      padding:25px;position:relative;background:radial-gradient(ellipse at 53% 0%,#173958 0%,transparent 61%),#0c2034;
+      border:1px solid #1f425e;border-radius:22px;box-shadow:0 20px 50px #19375220;color:#e9f3fc;
+    }
+    .board-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:23px}
+    .board-heading h3{font-size:20px;line-height:1.4;margin:0 0 5px;font-weight:700;color:#f4faff}
+    .board-heading p{font-size:13px;color:#b6cbe0;margin:0}
+    .board-status{font-size:12px;background:#153b40;border:1px solid #306060;padding:7px 11px;border-radius:8px;color:#b7ebd8;white-space:nowrap;display:flex;align-items:center;gap:7px}
+    .board-status span{width:7px;height:7px;background:#7ce4bd;border-radius:50%}
+    .flow-rail{display:grid;grid-template-columns:.91fr .98fr 1.3fr 1.03fr .86fr;gap:27px;align-items:stretch}
+    .flow-node{
+      position:relative;min-width:0;border:1px solid #3b5e7a;border-radius:13px;background:#132d45;
+      padding:16px 13px;display:flex;flex-direction:column;align-items:flex-start;
+    }
+    .flow-node:not(:last-child)::after{
+      content:"↔";position:absolute;left:-25px;top:49%;width:23px;text-align:center;color:#86c9eb;font-size:19px;font-weight:600;line-height:1;
+    }
+    .flow-node h4{font-size:15px;color:#f2f7fd;margin:10px 0 7px;line-height:1.45;font-weight:700}
+    .flow-node p{font-size:12.5px;margin:0;color:#c1d3e4;line-height:1.72}
+    .node-file{font:600 11px/1.45 "Segoe UI",Arial,sans-serif;background:#243e59;border:1px solid #45647e;color:#c7e2f6;padding:4px 7px;border-radius:6px;max-width:100%;overflow-wrap:anywhere}
+    .flow-node.agent-node{background:#1b3c57;border-color:#70bcdf;box-shadow:inset 0 0 30px #7ec5e709,0 6px 21px #09213760}
+    .llm-module{display:flex;flex-wrap:wrap;gap:3px 9px;align-items:baseline;padding:9px;border-radius:8px;background:#0a253f;border:1px solid #5786a6;width:100%;font-size:12px;color:#b0dbf4;line-height:1.3}
+    .llm-module strong{font-size:15px;color:#fff}
+    .llm-module small{font-size:10px;color:#a3c6e2}
+    .model-connector{font-size:11px;color:#a8d9f2;margin:6px 0 8px}
+    .node-tools{margin:0;padding-inline-start:17px;line-height:1.75;font-size:12.5px;color:#c1d3e4}
+    .database-node{background:#153845;border-color:#4e817c}
+    .readonly-tag{background:#215252;color:#b9f1da;padding:4px 7px;border-radius:5px;font-size:11px;line-height:1.3;margin-top:12px}
+    .flow-return{display:flex;gap:15px;align-items:center;padding:17px 18px;margin-top:20px;border-radius:12px;background:#0a192a;border:1px solid #355773}
+    .return-line{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:10px;background:#193b54;color:#a7dcfa;font-size:25px}
+    .flow-return strong{font-size:15px;color:#ecf7ff}
+    .flow-return p{margin:3px 0 0;color:#b8d1e6;font-size:13px}
+    .original-asset{margin-top:17px;border-top:1px solid #dce6f0;padding-top:13px;font-size:13px}
+    .original-asset summary{cursor:pointer;color:#2365a3;font-weight:700}
+    .original-asset summary:hover{text-decoration:underline}
+    .original-asset img{margin-top:12px;background:white;border-radius:9px}
+    .original-asset.dark-original{border-color:#355773}
+    .original-asset.dark-original summary{color:#b5d9f1}
+    .tools-heading h3{margin:27px 0 13px;font-size:18px;font-weight:700;color:#18354f}
+    .tool-grid{margin:0}
+    .tool{position:relative;overflow:hidden;background:#fff;border:1px solid #d7e4ef;border-radius:15px;box-shadow:0 8px 22px #15355008}
+    .tool::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#9adbeb,#3679b8)}
+    .tool code{background:#edf4f9;border-color:#d3e6f4;color:#235e90}
+    .security{background:#e7f4f2;color:#14554e;border-color:#cae6df}
+    .publication-video{border:1px solid #355c7a;background:radial-gradient(ellipse at 42% 10%,#214b70,#0a1d30 78%)}
+    .results-section{background:#eff5fa}
+    .evaluation-grid{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:24px;align-items:stretch}
+    .performance-card{min-width:0;margin:0;padding:25px;background:white;border:1px solid #d8e5ef;border-radius:20px;box-shadow:0 12px 40px #18354e09}
+    .performance-heading h3{font-size:21px;font-weight:700;line-height:1.4;margin:0 0 4px;color:#16344f}
+    .performance-heading p{font-size:13px;color:#617488;margin:0}
+    .chart-legend{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0 24px;font-size:12px;color:#50677d}
+    .chart-legend span{display:flex;gap:6px;align-items:center}
+    .legend-bar{background:#2379a9;height:11px;width:20px;border-radius:3px}
+    .legend-interval{width:20px;height:11px;position:relative;border-inline:2px solid #0f2439}
+    .legend-interval::after{content:"";position:absolute;left:0;right:0;top:4px;border-top:2px solid #0f2439}
+    .chart-row{margin-top:20px}
+    .chart-model{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:9px}
+    .chart-model strong{font-family:"Segoe UI",Arial,sans-serif;font-size:15px;display:block;font-weight:700;line-height:1.35;color:#16344f}
+    .chart-model small{font-size:12px;font-weight:400;color:#547287;display:block;margin-top:3px}
+    .chart-value{direction:ltr;font:700 29px/1.15 "Segoe UI",Arial,sans-serif;color:#176399;letter-spacing:-.6px;white-space:nowrap}
+    .chart-track{direction:ltr;position:relative;height:34px;background:#eef4f8;border-radius:7px;isolation:isolate}
+    .gridlines{position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(to right,transparent 0,transparent calc(25% - 1px),#0d345217 calc(25% - 1px),#0d345217 25%);border-left:1px solid #bed1df;pointer-events:none;border-radius:7px}
+    .bar-fill{position:absolute;left:0;top:5px;bottom:5px;width:var(--success);border-radius:5px;background:linear-gradient(90deg,#1b608f,#448ebc);}
+    .comparison-row .bar-fill{background:linear-gradient(90deg,#7997ad,#a0b6c7)}
+    .comparison-row .chart-value{color:#486e89}
+    .ci-whisker{z-index:3;position:absolute;left:var(--lower);width:var(--interval);top:8px;height:18px;border-inline:2px solid #081e33}
+    .ci-whisker::before{content:"";position:absolute;left:0;right:0;top:8px;border-top:2px solid #081e33}
+    .ci-point{position:absolute;z-index:4;top:13px;left:var(--success);width:9px;height:9px;border:2px solid #0b253c;border-radius:50%;background:#fff;transform:translateX(-50%)}
+    .chart-ci{margin-top:5px;color:#4a6378;font-size:12px}
+    .axis{display:flex;flex-direction:row;justify-content:space-between;direction:ltr;border-top:1px solid #cad8e4;margin-top:12px;padding-top:7px;color:#62788a;font:11px/1.2 "Segoe UI",Arial,sans-serif}
+    .performance-card figcaption{margin:17px 0 0;color:#607589;font-size:12px;line-height:1.7}
+    .decision-panel{min-width:0;padding:25px;background:linear-gradient(150deg,#173f57,#0b2237 80%);border:1px solid #304e67;border-radius:20px;box-shadow:0 14px 40px #18354e18;color:#eaf5fb;overflow:hidden}
+    .decision-label{font-size:13px;color:#ade4dd;font-weight:700;display:flex;align-items:center;gap:7px;margin-bottom:10px}
+    .decision-label span{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#306761;color:#c6f7e4;font-size:13px}
+    .decision-panel h3{margin:0 0 12px;font:700 clamp(18px,2vw,25px)/1.4 "Segoe UI",Arial,sans-serif;direction:ltr;text-align:right;overflow-wrap:anywhere;color:#fff}
+    .decision-panel>p{margin:0;color:#d0e1ed;font-size:14px;line-height:1.75}
+    .decision-metric{margin:20px 0;display:flex;align-items:center;gap:13px;padding:14px 15px;border:1px solid #47677c;border-radius:12px;background:#ffffff09}
+    .decision-metric strong{font:700 40px/1 "Segoe UI",Arial,sans-serif;color:#acf0e1;direction:ltr}
+    .decision-metric span{color:#e1eef4;font-size:13px}
+    .decision-table{font-size:12px;width:100%;border-collapse:collapse;color:#d8eaf5}
+    .decision-table th,.decision-table td{padding:10px 7px;border-bottom:1px solid #3c586c;text-align:right;font-weight:400}
+    .decision-table th[scope=col]{font-weight:700;color:#b1cddd}
+    .decision-table td{font-weight:700;font-variant-numeric:tabular-nums;direction:ltr}
+    .decision-table td:nth-child(2){color:#a7ebda}
+    .conclusion{margin-top:21px;padding:15px;border-radius:11px;background:#a8e9dd13;border-inline-start:3px solid #8aceba}
+    .conclusion strong{color:#c1e8df;font-size:15px}
+    .conclusion p{color:#dbebf2;margin:5px 0 0;font-size:13px;line-height:1.7}
+    .member{border-radius:17px;box-shadow:0 8px 24px #17364e08}
+    .initial{background:#e2eef8;color:#195e91}
+    @media(max-width:980px){
+      .flow-rail{grid-template-columns:1fr;gap:26px}
+      .flow-node{padding:16px 19px}
+      .flow-node:not(:last-child)::after{content:"↕";top:auto;bottom:-24px;left:calc(50% - 11px);line-height:1.2;font-size:19px}
+      .llm-module{max-width:260px}
+      .board-heading{align-items:flex-start;flex-wrap:wrap}
+      .evaluation-grid{grid-template-columns:1fr}
+      .decision-panel{max-width:none}
+      .hero-body{padding:48px 0 56px}
+    }
+    @media(max-width:600px){
+      .architecture-board{padding:17px;border-radius:16px}
+      .board-heading{gap:11px}
+      .board-status{font-size:11px}
+      .flow-return{padding:12px;gap:9px}
+      .return-line{flex-basis:34px;width:34px;height:34px}
+      .tools-heading h3{margin-top:22px}
+      .performance-card,.decision-panel{padding:17px;border-radius:16px}
+      .chart-model strong{font-size:13px}
+      .chart-value{font-size:23px}
+      .chart-legend{column-gap:12px}
+      .chart-ci{font-size:11px}
+      .publication-title{font-size:clamp(37px,10vw,49px)}
+      .hero-body{padding:35px 0 41px}
+    }
+
+  </style>
+</head>
+<body>
+  <header class="topbar" id="top">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="שאל את המסד — ראש העמוד">
+        <span class="brandmark" aria-hidden="true">SQL</span>
+        <span>שאל את המסד<span class="brand-sub">NL2SQL Agent</span></span>
+      </a>
+      <nav class="nav-links" aria-label="ניווט ראשי">
+        <a href="#about">הפרויקט</a><a href="#architecture">איך זה עובד</a><a href="#demo">הדגמה</a><a href="#results">תוצאות</a><a href="#team">הצוות</a>
+      </nav>
+      <a class="nav-demo" href="https://nl2sql-agent.streamlit.app" target="_blank" rel="noopener noreferrer">פתיחת הדמו ↗</a>
+    </div>
+  </header>
+  <main id="main-content">
+    <!-- Customized title, authors and links from the original template -->
+    <section class="hero">
+      <div class="hero-body">
+        <div class="container is-max-desktop hero-grid">
+          <div>
+            <p class="eyebrow">אוניברסיטת אריאל · מודלי שפה וסוכנים ממוחשבים</p>
+            <h1 class="title is-1 publication-title">שאל את <span class="hero-highlight">המסד</span></h1>
+            <span class="name-en" lang="en">NL2SQL Agent</span>
+            <p class="hero-desc">מנהל מכירות שואל שאלה בעברית. סוכן AI מתרגם אותה לשאילתת SQL ומחזיר תובנות ישירות ממסד הנתונים — בלי לכתוב קוד.</p>
+            <div class="publication-links">
+              <a class="button primary" href="https://nl2sql-agent.streamlit.app" target="_blank" rel="noopener noreferrer">נסו את הדמו החי <span aria-hidden="true">↗</span></a>
+              <a class="button secondary" href="https://github.com/yardensolomom73/nl2sql-agent" target="_blank" rel="noopener noreferrer">קוד המקור <span aria-hidden="true">↗</span></a>
+              <!-- When the final report is ready, replace the span below with:
+                   <a class="button secondary" href="report.pdf" target="_blank" rel="noopener noreferrer">דוח הפרויקט (PDF) ↗</a> -->
+              <span class="button pending">דוח בהכנה</span>
+            </div>
+            <p class="sleep-note">הדמו בשכבה החינמית עשוי להיכנס למצב שינה. הטעינה הראשונה יכולה לקחת עשרות שניות.</p>
+            <div class="publication-authors"><strong>מרלין שקור · ירדן סולומון · שחף אדלר</strong> &nbsp; | &nbsp; הנדסת תעשייה וניהול, מסלול מערכות מידע</div>
+          </div>
+          <div class="example" aria-label="דוגמה להמרת שאלה עסקית לשאילתת SQL">
+            <div class="example-bar"><span>משאלה עסקית לשאילתת SQL</span><span class="dotset" aria-hidden="true"><i></i><i></i><i></i></span></div>
+            <div class="example-inner">
+              <div class="example-label">שאלת משתמש · המחשה</div>
+              <div class="question">כמה לקוחות יש מספרד?</div>
+              <div class="example-step"><span class="step-symbol" aria-hidden="true">↓</span> הסוכן בודק את מבנה המסד ויוצר שאילתה</div>
+              <pre class="sql"><code><b>SELECT</b> COUNT(*)
+<b>FROM</b> Customers
+<b>WHERE</b> Country = <em>'Spain'</em>;</code></pre>
+              <div class="example-output"><span class="step-symbol" aria-hidden="true">✓</span><span><strong>תשובה מבוססת נתונים</strong><br>סיכום, תוצאות בטבלה ושאילתת SQL גלויה</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="metrics" aria-label="הפרויקט במספרים">
+      <div class="container metrics-grid">
+        <div class="metric"><strong>30</strong><span>שאלות הערכה</span></div>
+        <div class="metric"><strong>2</strong><span>מודלים שנבדקו</span></div>
+        <div class="metric"><strong>3</strong><span>כלים לסוכן</span></div>
+      </div>
+    </section>
+    <!-- Paper abstract, adapted from the original template -->
+    <section class="section" id="about">
+      <div class="container is-max-desktop">
+        <div class="section-heading"><h2 class="title is-3">הבעיה והפתרון</h2></div>
+        <div class="intro-grid">
+          <div class="prose">
+            <h3>מידע עסקי, בלי תלות בידע טכני</h3>
+            <p>מערכות ERP מכילות נתונים חשובים על מכירות, הזמנות, לקוחות ומוצרים. שליפת מידע מדויקת דורשת לעיתים ידע ב-SQL או סיוע מגורם טכני, ומקשה על מנהלי מכירות לקבל תשובות במהירות.</p>
+            <h3>גישה ישירה באמצעות שפה טבעית</h3>
+            <p>הסוכן שלנו מבין שאלות בעברית, בוחר כלים, מייצר ומריץ שאילתות לקריאה בלבד ומציג סיכום מילולי, טבלת תוצאות ושאילתת SQL שניתן לבדוק.</p>
+          </div>
+          <aside class="panel">
+            <h3>מאגר הנתונים Northwind</h3>
+            <p>מסד SQLite לדוגמה, הכולל כ-16,000 הזמנות בשנים 2012–2023. המאגר מכיל גם נתונים לא מושלמים, למשל שני לקוחות שונים בשם IT ללא מדינה — מקרה שמדגיש את חשיבות בדיקת התוצאות.</p>
+            <a class="source" href="https://github.com/jpwhite3/northwind-SQLite3" target="_blank" rel="noopener noreferrer">מקור הנתונים · רישיון MIT ↗</a>
+          </aside>
+        </div>
+      </div>
+    </section>
+    <section class="section architecture-section" id="architecture">
+      <div class="container">
+        <div class="section-heading"><h2 class="title is-3">איך הסוכן עובד?</h2><p>מהשאלה בעברית, דרך מודל השפה וכלי הקריאה, ועד תשובה המבוססת על נתוני החברה.</p></div>
+        <div class="architecture-board">
+          <div class="board-heading">
+            <div><h3>ארכיטקטורת המערכת</h3><p>שרשרת המידע מקלט המשתמש עד מסד הנתונים וחזרה.</p></div>
+            <div class="board-status"><span aria-hidden="true"></span> מסד במצב קריאה בלבד</div>
+          </div>
+          <div class="flow-rail" aria-label="תהליך דו כיווני: משתמש, ממשק, לולאת הסוכן ומודל השפה, שלושה כלים, מסד הנתונים">
+            <article class="flow-node">
+              <span class="node-file"><bdi>Natural language</bdi></span>
+              <h4>המשתמש</h4>
+              <p>מנהל/ת מכירות שואל/ת שאלה עסקית בעברית.</p>
+            </article>
+            <article class="flow-node">
+              <span class="node-file"><bdi>app.py</bdi></span>
+              <h4>ממשק Streamlit</h4>
+              <p>מקבל שאלות ומציג תשובה, טבלה, SQL וצעדי הסוכן.</p>
+            </article>
+            <article class="flow-node agent-node">
+              <span class="node-file"><bdi>agent.py</bdi></span>
+              <h4>לולאת הסוכן</h4>
+              <div class="llm-module"><span>מודל שפה</span><strong><bdi>Gemini</bdi></strong><small><bdi>config.py</bdi></small></div>
+              <div class="model-connector">↕ בקשה / תגובה</div>
+              <p>מפעילה את הכלים ומחזירה תוצאות למודל. עד 8 סבבים.</p>
+            </article>
+            <article class="flow-node">
+              <span class="node-file"><bdi>tools.py</bdi></span>
+              <h4>שלושת כלי הסוכן</h4>
+              <ul class="node-tools"><li>איתור טבלאות</li><li>בדיקת מבנה</li><li>שליפת נתונים</li></ul>
+            </article>
+            <article class="flow-node database-node">
+              <span class="node-file"><bdi>northwind.db</bdi></span>
+              <h4>Northwind</h4>
+              <p>מסד SQLite המכיל נתוני מכירות והזמנות.</p>
+              <span class="readonly-tag">קריאה בלבד</span>
+            </article>
+          </div>
+          <div class="flow-return">
+            <div class="return-line"><span aria-hidden="true">↪</span></div>
+            <div><strong>תשובה מבוססת נתונים</strong><p>תוצאות הכלי מוחזרות למודל כ-JSON, והסוכן מנסח תשובה, טבלה ושאילתת SQL למשתמש.</p></div>
+          </div>
+          <details class="original-asset dark-original"><summary>לצפייה בתרשים הארכיטקטורה המלא</summary><a href="architecture.png" target="_blank" rel="noopener noreferrer"><img src="architecture.png" width="2200" height="750" loading="lazy" alt="תרשים הארכיטקטורה המקורי של ירדן סולומון"></a></details>
+        </div>
+        <div class="tools-heading"><h3>הכלים שמאפשרים לסוכן לפעול</h3></div>
+        <div class="tool-grid">
+          <article class="tool"><code>list_tables</code><h3>איתור טבלאות</h3><p>מחזיר את רשימת הטבלאות והתצוגות הקיימות במסד.</p></article>
+          <article class="tool"><code>describe_table</code><h3>הבנת מבנה הטבלה</h3><p>מחזיר שמות עמודות, סוגי נתונים ושלוש שורות לדוגמה.</p></article>
+          <article class="tool"><code>run_select_query</code><h3>שליפת נתונים</h3><p>מריץ שאילתת קריאה ומחזיר עד 50 שורות, או הודעת שגיאה.</p></article>
+        </div>
+        <div class="security"><span class="security-mark" aria-hidden="true">✓</span><div><strong>אבטחה ברמת הקוד</strong> החיבור למסד נפתח במצב קריאה בלבד; הכלי חוסם שאילתות מרובות ופקודות שמשנות נתונים. ההגנה אינה תלויה רק בהוראות למודל.</div></div>
+      </div>
+    </section>
+    <!-- Video section adapted from the original publication-video block -->
+    <section class="section" id="demo">
+      <div class="container">
+        <div class="section-heading"><h2 class="title is-3">סרטון הדגמה</h2><p>הצגת משימה עסקית מתחילתה ועד סופה, כולל תוצאות השאילתה וצעדי הסוכן.</p></div>
+        <div class="publication-video">
+          <!-- Replace only this placeholder after recording and uploading the unlisted video:
+               <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="סרטון הדגמת הפרויקט" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe> -->
+          <div class="video-placeholder"><div class="video-icon" aria-hidden="true">▶</div><h3>הסרטון בהכנה</h3><p>סרטון באורך 3–5 דקות יתווסף לאחר ההקלטה.</p></div>
+        </div>
+      </div>
+    </section>
+    <section class="section results-section" id="results">
+      <div class="container">
+        <div class="section-heading"><h2 class="title is-3">בחירת המודל והערכת הביצועים</h2><p>השוואה מבוקרת: אותו סוכן, אותו System Prompt ו-30 שאלות. ההערכה בוצעה ב-25.12.2026.</p></div>
+        <div class="evaluation-grid">
+          <figure class="performance-card" aria-labelledby="chart-title">
+            <div class="performance-heading">
+              <div><h3 id="chart-title">שיעור הצלחה לפי מודל</h3><p>תשובות נכונות מתוך 30 שאלות · רווח סמך 95%</p></div>
+            </div>
+            <div class="chart-legend"><span><i class="legend-bar" aria-hidden="true"></i> שיעור הצלחה</span><span><i class="legend-interval" aria-hidden="true"></i> רווח וילסון 95%</span></div>
+            <div class="chart-row">
+              <div class="chart-model"><div><strong><bdi>Gemini 3.1 Flash-Lite</bdi></strong><small>28/30 · המודל שנבחר</small></div><span class="chart-value">93.3%</span></div>
+              <div class="chart-track" style="--success:93.333%;--lower:79%;--interval:19%;" role="img" aria-label="93.3 אחוז הצלחה, רווח וילסון בין 79 ל-98 אחוז">
+                <div class="gridlines" aria-hidden="true"></div><span class="bar-fill"></span><span class="ci-whisker"></span><span class="ci-point"></span>
+              </div>
+              <div class="chart-ci">רווח סמך: <bdi>79%–98%</bdi></div>
+            </div>
+            <div class="chart-row comparison-row">
+              <div class="chart-model"><div><strong><bdi>Gemini 3.5 Flash-Lite</bdi></strong><small>29/30</small></div><span class="chart-value">96.7%</span></div>
+              <div class="chart-track" style="--success:96.667%;--lower:83%;--interval:16%;" role="img" aria-label="96.7 אחוז הצלחה, רווח וילסון בין 83 ל-99 אחוז">
+                <div class="gridlines" aria-hidden="true"></div><span class="bar-fill"></span><span class="ci-whisker"></span><span class="ci-point"></span>
+              </div>
+              <div class="chart-ci">רווח סמך: <bdi>83%–99%</bdi></div>
+            </div>
+            <div class="axis" aria-hidden="true"><span>0%</span><span>25%</span><span>50%</span><span>75%</span><span>100%</span></div>
+            <figcaption>אחוזי ההצלחה מחושבים מתוך מספר התשובות הנכונות. רווחי וילסון מוצגים לפי הערכים המעוגלים בדוח ההערכה של הקבוצה.</figcaption>
+            <details class="original-asset"><summary>לצפייה בגרף ההערכה המקורי</summary><a href="wilson.png" target="_blank" rel="noopener noreferrer"><img src="wilson.png" width="1050" height="570" loading="lazy" alt="גרף ההערכה המקורי: 28 מתוך 30 ל-Gemini 3.1 ו-29 מתוך 30 ל-Gemini 3.5, עם רווחי וילסון."></a></details>
+          </figure>
+          <aside class="decision-panel">
+            <div class="decision-label"><span aria-hidden="true">✓</span> המודל שנבחר</div>
+            <h3><bdi>Gemini 3.1 Flash-Lite</bdi></h3>
+            <p>ציון גבוה יותר בהערכת הקריטריונים המשוקללת, בעיקר בזכות מכסת בקשות גבוהה יותר בשכבה החינמית.</p>
+            <div class="decision-metric"><strong>15</strong><span>בקשות לדקה לעומת 5 במודל השני</span></div>
+            <div class="decision-table-scroll">
+            <table class="decision-table">
+              <thead><tr><th scope="col">קריטריון</th><th scope="col"><bdi>3.1</bdi></th><th scope="col"><bdi>3.5</bdi></th></tr></thead>
+              <tbody><tr><th scope="row">ציון משוקלל / 5</th><td>4.72</td><td>4.10</td></tr><tr><th scope="row">בקשות לדקה (RPM)</th><td>15</td><td>5</td></tr></tbody>
+            </table></div>
+            <div class="conclusion">
+              <strong>מה ניתן להסיק מההשוואה?</strong>
+              <p>רווחי הסמך חופפים. לכן אי אפשר לקבוע בסט בגודל הזה שמודל אחד טוב יותר. הבחירה ב-3.1 נשענת על יתר הקריטריונים, ולא על יתרון מובהק בשיעור ההצלחה.</p>
+            </div>
+          </aside>
+        </div>
+        <p class="fine">מקור: דוח ההערכה של הקבוצה, 25.12.2026. מכסות הספק נבדקו באותו תאריך ב-<a class="source" style="display:inline" href="https://aistudio.google.com/rate-limit" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.</p>
+      </div>
+    </section>
+    <section class="section" id="team">
+      <div class="container">
+        <div class="section-heading"><h2 class="title is-3">צוות הפרויקט</h2><p>אוניברסיטת אריאל · קורס מודלי שפה וסוכנים ממוחשבים · 2026–2027</p></div>
+        <div class="team-grid">
+          <div class="member"><span class="initial" aria-hidden="true">מ</span><div><strong>מרלין שקור</strong><span>עמוד נחיתה, תיעוד, סרטון ואיחוד הדוח</span></div></div>
+          <div class="member"><span class="initial" aria-hidden="true">י</span><div><strong>ירדן סולומון</strong><span>פיתוח הסוכן, האפליקציה והפרסום</span></div></div>
+          <div class="member"><span class="initial" aria-hidden="true">ש</span><div><strong>שחף אדלר</strong><span>הערכת המודלים וניתוח התוצאות</span></div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <!-- Original attribution retained from the Academic Project Page Template -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-meta"><strong>שאל את המסד · NL2SQL Agent</strong><a href="#top">חזרה לראש העמוד ↑</a></div>
+      <p lang="en" dir="ltr">
+            This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank" rel="noopener noreferrer">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank" rel="noopener noreferrer">Nerfies</a> project page.
+            You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license"  href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+    <p dir="ltr" lang="en">Hebrew typeface: Noto Sans Hebrew, <a href="fonts/OFL.txt" target="_blank" rel="noopener noreferrer">SIL Open Font License 1.1</a>.</p>
+    </div>
+  </footer>
+</body>
+</html>
