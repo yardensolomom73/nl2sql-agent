@@ -408,9 +408,8 @@
             <div class="publication-links">
               <a class="button primary" href="https://nl2sql-agent.streamlit.app" target="_blank" rel="noopener noreferrer">נסו את הדמו החי <span aria-hidden="true">↗</span></a>
               <a class="button secondary" href="https://github.com/yardensolomom73/nl2sql-agent" target="_blank" rel="noopener noreferrer">קוד המקור <span aria-hidden="true">↗</span></a>
-              <!-- When the final report is ready, replace the span below with:
-                   <a class="button secondary" href="report.pdf" target="_blank" rel="noopener noreferrer">דוח הפרויקט (PDF) ↗</a> -->
-              <span class="button pending">דוח בהכנה</span>
+              
+              <a class="button secondary" href="report.pdf" target="_blank" rel="noopener noreferrer">דוח הפרויקט (PDF) ↗</a>
             </div>
             <p class="sleep-note">הדמו בשכבה החינמית עשוי להיכנס למצב שינה. הטעינה הראשונה יכולה לקחת עשרות שניות.</p>
             <div class="publication-authors"><strong>מרלין שקור · ירדן סולומון · שחף אדלר</strong> &nbsp; | &nbsp; הנדסת תעשייה וניהול, מסלול מערכות מידע</div>
@@ -512,11 +511,13 @@
     <!-- Video section adapted from the original publication-video block -->
     <section class="section" id="demo">
       <div class="container">
-        <div class="section-heading"><h2 class="title is-3">סרטון הדגמה</h2><p>הצגת משימה עסקית מתחילתה ועד סופה, כולל תוצאות השאילתה וצעדי הסוכן.</p></div>
-        <div class="publication-video">
-          <!-- Replace only this placeholder after recording and uploading the unlisted video:
-               <iframe src="https://www.youtube-nocookie.com/embed/VIDEO_ID" title="סרטון הדגמת הפרויקט" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen loading="lazy"></iframe> -->
-          <div class="video-placeholder"><div class="video-icon" aria-hidden="true">▶</div><h3>הסרטון בהכנה</h3><p>סרטון באורך 3–5 דקות יתווסף לאחר ההקלטה.</p></div>
+        <div class="section-heading"><h2 class="title is-3">סרטון הדגמה</h2><p>הדגמה ערוכה מתוך הרצה אמיתית: משימה עסקית מתחילתה ועד סופה, כולל תוצאות השאילתה וצעדי הסוכן.</p></div>
+        <div class="publication-video" style="display:block;aspect-ratio:16/9;max-height:none;min-height:0;padding:0">
+          
+          <video controls playsinline preload="metadata" style="display:block;width:100%;height:auto;background:#000" aria-label="סרטון הדגמת הפרויקט">
+            <source src="demo.mp4" type="video/mp4">
+            <a href="demo.mp4">פתיחת סרטון ההדגמה</a>
+          </video>
         </div>
       </div>
     </section>
